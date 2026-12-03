@@ -192,8 +192,8 @@ grep -qx 'blacklist gs_decon' "$conf" || fail "gs_decon is kept from autoloading
 grep -q '^Before=display-manager.service$' vendor/systemd/system/omamobile-akita-display.service \
   || fail "the display start runs before the display manager"
 plym=vendor/systemd/system/omamobile-akita-display.service.d/10-omamobile-plymouth.conf
-grep -qx 'After=plymouth-start.service' "$plym" && grep -qx 'ExecStartPre=-/usr/bin/plymouth quit --retain-splash' "$plym" \
-  || fail "Plymouth quits, keeping its frame, before gs-decon takes its display"
+grep -qx 'After=plymouth-start.service' "$plym" && grep -qx 'ExecStartPre=-/usr/bin/timeout 10 /usr/bin/plymouth quit --retain-splash' "$plym" \
+  || fail "Plymouth quits, keeping its frame and within 10 s, before gs-decon takes its display"
 test/display-start || fail "test/display-start"
 pass "the display start is installed, enabled, hang-safe, and allows DSI commands for the AK3B only"
 [[ ! -e $tmp/root/usr/lib/systemd/logind.conf.d/10-omamobile-lid.conf ]] \

@@ -21,7 +21,7 @@ Out of scope:
 - turning the panel off and on (a full panel init), so also suspend with the screen off;
 - always-on display;
 - the fingerprint's local high-brightness mode and high-brightness mode;
-- the 8a's other panel (`google,ak3a`), except that the driver must recognise it and leave it alone;
+- the 8a's other panel (`google,ak3a`), except that the driver must send it nothing. **An 8a with the AK3A is untested:** Google's AK3A driver only decodes its build code (DCS 0xdb), so its ID1 and ID3 aren't known;
 - DisplayPort.
 
 Slot A stays stock. Only slot B's boot images and `userdata` are written.
@@ -89,7 +89,7 @@ The PRs name the other routes and offer to rework to them.
    - it never resets the panel, touches its supplies, or writes its gamma, OTP or any non-volatile register;
    - brightness stays in the normal range (209–3175); HBM is never used.
 5. **The DSIM's 120 Hz timers for akita's link** in `gs_dsim_rates[]`, recognised by the 60 Hz pair from M6.1: 0x1cf8/0x2a82306d at 60 Hz, **0x06c5/0x15411836** at 120 Hz (derived by #160's method).
-6. **The device package:** `omamobile-akita-display-start`, a copy of husky's: the gs_decon blacklist, the hang-safe marker, and `allow_tx` only for `exynos_drm.panel_name=google-ak3b`. The M6.1 hold file goes when the package's own blacklist is in. Two drop-ins (M6.5): Plymouth quits, keeping its frame, before the start loads gs-decon, and husky's `plymouth-quit` retain-splash drop-in.
+6. **The device package:** `omamobile-akita-display-start`, a copy of husky's: the gs_decon blacklist, the hang-safe marker, and `allow_tx` only for `exynos_drm.panel_name=google-ak3b`. The M6.1 hold file goes when the package's own blacklist is in. Two drop-ins (M6.5): Plymouth quits, keeping its frame and within 10 s, before the start loads gs-decon, and husky's `plymouth-quit` retain-splash drop-in.
 
 ## Runbook
 
@@ -158,7 +158,7 @@ Stage 2 needs the panel: gs-decon asks the DSIM for the link and its panel, and 
 - **The 8 Pro.** The mode-set change runs on it too. Its first set is its own, unchanged, so its probe takes the same path; the PR asks for a test on an 8 Pro before merging.
 - **A hung display driver.** That's what the hand loading, the stages and the hang-safe marker are for. SSH stays up through a black screen.
 - **Memory.** The display pool doesn't overlap anything stock uses (M6.0, M6.1).
-- **The other panel:** an 8a with the ak3a must get no commands. That's the ID check, and the package's panel-name check.
+- **The other panel:** an 8a with the AK3A must get no commands. That's the ID check (it sends nothing unless ID1 and ID3 are the AK3B's), and the package's panel-name check (the bootloader would name `google-ak3a`). Neither has met an AK3A: that phone is untested.
 - **The maintainer picks the other route.** Then the panel driver's commands and the timers stay, and only the mode plumbing (or the package script) changes.
 - **Slot B's tries:** each image change is a boot (M6.2 and M6.3 flash; M6.4 needs none; M6.5 is a package).
 
